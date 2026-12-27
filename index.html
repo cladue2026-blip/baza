@@ -404,7 +404,7 @@ function home() {
   ${LOCAL.note(sale.length + buy.length + pay.length)}
   <div class="quick"><button data-a="new" data-v="s">${icon(I.cart)}${L('Продажа', 'Satış')}</button><button data-a="new" data-v="b">${icon(I.box)}${L('Закупка', 'Alış')}</button><button data-a="new" data-v="in">${icon(I.in)}${L('Приход', 'Para girişi')}</button><button data-a="new" data-v="out">${icon(I.out)}${L('Расход', 'Para çıkışı')}</button></div>
   ${bad ? `<button class="note warn" data-a="badlog" style="text-align:start">${L('Записей, где заполнено не все: ', 'Eksik kayıt sayısı: ')}<b>${bad}</b></button>` : ''}
-  ${empty() ? `<section class="panel"><h2>${L('Записей пока нет', 'Henüz kayıt yok')}</h2><p>${L('Внесите первую продажу или загрузите записи из файла «Учетная база.xlsm».', 'İlk satışı girin veya kayıtları Excel dosyasından yükleyin.')}</p><button class="btn sec" data-a="more" data-v="xls">${L('Загрузить из Excel', 'Excel\'den yükle')}</button></section>` : `
+  ${empty() ? `<section class="panel"><h2>${L('Записей пока нет', 'Henüz kayıt yok')}</h2><p>${L('Внесите первую продажу или загрузите записи с компьютера.', 'İlk satışı girin veya kayıtları Excel dosyasından yükleyin.')}</p><button class="btn sec" data-a="more" data-v="xls">${L('Загрузить с компьютера', 'Bilgisayardan yükle')}</button></section>` : `
   <section class="panel"><div class="head"><h2>${L('Продажи за 7 дней', 'Son 7 gün satış')}</h2><b>${fmt(vals.reduce((a, v) => a + v[0] + v[1], 0))}</b></div>
   <div class="bars">${days.map((k, i) => `<div><i class="d" style="height:${vals[i][1] / mx * 80}%"></i><i style="height:${vals[i][0] / mx * 80}%"></i>${k.slice(8)}.${k.slice(5, 7)}</div>`).join('')}</div>
   <div class="key"><span><i></i>${L('Наличка сегодня', 'Bugün nakit')} <b>${fmt(vals[6][0])}</b></span><span><i class="d"></i>${L('В долг сегодня', 'Bugün veresiye')} <b>${fmt(vals[6][1])}</b></span></div></section>
@@ -519,7 +519,7 @@ const xbtn = (a, v) => `<button class="x" data-a="${a}" data-v="${esc(v)}" aria-
 let imp = null;
 const mores = {
   ''() {
-    return `<h2>${L('Настройки и данные', 'Ayarlar ve veriler')}</h2><div class="panel rows" style="padding-block:2px;gap:0">${[['lists', L('Списки', 'Listeler'), L('Люди, товары, партии, статьи', 'Kişiler, ürünler, partiler')], ['open', L('Начальные остатки', 'Açılış bakiyeleri'), L('Касса, долги и товар до начала учета', 'Kasa, borçlar ve stok')], ['xls', L('Обмен с Excel', 'Excel aktarımı'), L('Загрузить базу или выгрузить ее', 'Yükle veya dışa aktar')]].map(([v, n, s]) => `<button class="row" data-a="more" data-v="${v}"><b>${n}</b><span class="v">›</span><small class="full">${s}</small></button>`).join('')}</div>
+    return `<h2>${L('Настройки и данные', 'Ayarlar ve veriler')}</h2><div class="panel rows" style="padding-block:2px;gap:0">${[['lists', L('Списки', 'Listeler'), L('Люди, товары, партии, статьи', 'Kişiler, ürünler, partiler')], ['open', L('Начальные остатки', 'Açılış bakiyeleri'), L('Касса, долги и товар до начала учета', 'Kasa, borçlar ve stok')], ['xls', L('Обмен с компьютером', 'Bilgisayarla aktarım'), L('Чтобы записи совпадали, и копия базы', 'Eşitleme ve yedek')]].map(([v, n, s]) => `<button class="row" data-a="more" data-v="${v}"><b>${n}</b><span class="v">›</span><small class="full">${s}</small></button>`).join('')}</div>
     <section class="panel"><label>${L('Название фирмы', 'Firma adı')}<input id="m-firm" value="${esc(main.firm || '')}"></label><button class="btn sec" data-a="firm">${L('Сохранить название', 'Adı kaydet')}</button></section>
     <p class="hint">${L(`В базе: продаж ${sale.length}, закупок ${buy.length}, оплат ${pay.length}.`, `Kayıtlar: satış ${sale.length}, alış ${buy.length}, ödeme ${pay.length}.`)}</p>`;
   },
@@ -536,13 +536,14 @@ const mores = {
     <div>${ostk().map(x => `<div class="item"><span>${esc([x.i, x.l].filter(Boolean).join(' '))}<br><small>${num(x.pl) ? qty(x.pl) + ' ' + L('мест', 'kasa') + ', ' : ''}${L('цена', 'fiyat')} ${num(x.pr) != null ? fmt(x.pr) : '–'}</small></span><b>${qty(x.q)}</b>${xbtn('del-ostk', x.id)}</div>`).join('')}</div></section>`;
   },
   xls() {
-    return back(L('Обмен с Excel', 'Excel aktarımı')) + `<section class="panel"><h3>${L('Загрузить «Учетная база.xlsm»', 'Excel dosyasını yükle')}</h3><p>${L('Выберите файл на телефоне или компьютере. Записи из файла заменят все, что есть здесь.', 'Dosyayı seçin. Dosyadaki kayıtlar buradakilerin yerine geçer.')}</p>
-    <input type="file" id="xfile" accept=".xlsm,.xlsx" aria-label="${L('Файл Excel', 'Excel dosyası')}" style="padding-block:10px;height:auto"><div id="impinfo">${impHtml()}</div></section>
-    <section class="panel"><h3>${L('Выгрузить в Excel', 'Excel\'e aktar')}</h3><p>${L('Все записи одним файлом с теми же листами. Перенос в базу на компьютере:', 'Tüm kayıtlar tek dosyada. Bilgisayara aktarma:')}</p><ol style="margin:0;padding-inline-start:22px;display:grid;gap:4px"><li>${L('Откройте выгруженный файл в Excel и сохраните его как «Книга Excel с поддержкой макросов (.xlsm)».', 'Dosyayı Excel\'de açıp «Makro içerebilen (.xlsm)» olarak kaydedin.')}</li><li>${L('В пустой «Учетной базе» нажмите «Из старой базы» и выберите этот файл.', 'Boş kayıt dosyasında «Eski dosyadan» düğmesine basıp bu dosyayı seçin.')}</li></ol>
-    ${dl ? `<button class="btn" data-a="xsave">${L('Сохранить файл Excel', 'Excel dosyasını kaydet')}</button>` : `<p class="hint">${L('Сохранение файлов здесь недоступно.', 'Dosya kaydetme burada yok.')}</p>`}</section>`;
+    return back(L('Обмен с компьютером', 'Bilgisayarla aktarım')) + `<p class="note">${L('Чтобы все совпадало, сделайте оба шага по порядку. Записи объединяются, ничего не задваивается.', 'Kayıtların aynı olması için iki adımı sırayla yapın. Kayıtlar birleştirilir, tekrar oluşmaz.')}</p>
+    <section class="panel"><h3>${L('1. С телефона на компьютер', '1. Telefondan bilgisayara')}</h3><p>${L('Сохраните файл и отправьте его на компьютер. Там в «Учетной базе» нажмите «Загрузить с телефона» и выберите его. Этот же файл служит резервной копией.', 'Dosyayı kaydedip bilgisayara gönderin. Orada «Telefondan al» düğmesine basıp seçin. Bu dosya yedek olarak da kullanılır.')}</p>
+    ${dl ? `<button class="btn" data-a="xsave">${L('Сохранить файл', 'Dosyayı kaydet')}</button>` : `<p class="hint">${L('Сохранение файлов здесь недоступно.', 'Dosya kaydetme burada yok.')}</p>`}</section>
+    <section class="panel"><h3>${L('2. С компьютера на телефон', '2. Bilgisayardan telefona')}</h3><p>${L('На компьютере нажмите «Выгрузить на телефон», отправьте файл сюда и выберите его.', 'Bilgisayarda «Telefona gönder» düğmesine basın, dosyayı buraya gönderip seçin.')}</p>
+    <input type="file" id="xfile" accept=".xlsx,.xlsm" aria-label="${L('Файл с компьютера', 'Bilgisayardan dosya')}" style="padding-block:10px;height:auto"><div id="impinfo">${impHtml()}</div></section>`;
   }
 };
-const impHtml = () => !imp ? '' : imp.msg ? `<p class="note ${imp.err ? 'warn' : ''}">${esc(imp.msg)}</p>` : `<div class="note">${kpi([[L('Продаж', 'Satış'), imp.n.s], [L('Закупок', 'Alış'), imp.n.b], [L('Оплат', 'Ödeme'), imp.n.p], [L('Продано на сумму', 'Satış toplamı'), fmt(imp.sum)]])}</div>${empty() ? '' : `<p class="note warn" style="margin-top:10px">${L('Записи, которые сейчас здесь, будут удалены: ', 'Buradaki kayıtlar silinecek: ')}<b>${sale.length + buy.length + pay.length}</b>. ${L('Сначала выгрузите их, если они нужны.', 'Gerekliyse önce dışa aktarın.')}</p>`}<button class="btn" style="width:100%;margin-top:10px" data-a="impgo">${empty() ? L('Загрузить', 'Yükle') : L('Удалить старые и загрузить', 'Eskileri sil ve yükle')}</button>`;
+const impHtml = () => !imp ? '' : imp.ops ? syncHtml() : imp.msg ? `<p class="note ${imp.err ? 'warn' : ''}">${esc(imp.msg)}</p>` : `<div class="note">${kpi([[L('Продаж', 'Satış'), imp.n.s], [L('Закупок', 'Alış'), imp.n.b], [L('Оплат', 'Ödeme'), imp.n.p], [L('Продано на сумму', 'Satış toplamı'), fmt(imp.sum)]])}</div>${empty() ? '' : `<p class="note warn" style="margin-top:10px">${L('Записи, которые сейчас здесь, будут удалены: ', 'Buradaki kayıtlar silinecek: ')}<b>${sale.length + buy.length + pay.length}</b>. ${L('Сначала выгрузите их, если они нужны.', 'Gerekliyse önce dışa aktarın.')}</p>`}<button class="btn" style="width:100%;margin-top:10px" data-a="impgo">${empty() ? L('Загрузить', 'Yükle') : L('Удалить старые и загрузить', 'Eskileri sil ve yükle')}</button>`;
 
 function xlsxLib() {
   if (window.XLSX) return Promise.resolve();
@@ -555,6 +556,8 @@ async function readXls(file) {
   try {
     await xlsxLib();
     const buf = await file.arrayBuffer(), all = XLSX.read(buf, { type: 'array', bookSheets: true }).SheetNames;
+    if (all.includes('Sync')) return setImp(await syncPlan(XLSX.read(buf, { type: 'array', sheets: ['Sync'], cellFormula: false }).Sheets.Sync));
+    if (all.includes('SyncBase')) return setImp({ err: 1, msg: L('Это сама база с компьютера. Откройте ее на компьютере, нажмите «Выгрузить на телефон» и выберите здесь тот файл, который получится.', 'Bu bilgisayardaki ana dosya. Bilgisayarda «Telefona gönder» düğmesine basın ve oluşan dosyayı burada seçin.') });
     const nm = s => all.find(n => n.slice(0, 5) === s);
     const N = { s: nm('Прода'), b: nm('Закуп'), p: nm('Оплат'), o: nm('Остат'), d: nm('Склад'), l: nm('Списк') };
     if (!N.s || !N.p || !N.l) return setImp({ err: 1, msg: L('Этот файл не похож на учетную базу.', 'Bu dosya kayıt dosyası değil.') });
@@ -601,6 +604,95 @@ function parseBook(wb, N) {
   if (N.d) for (let r = 9; r <= 508; r++) { const i = str(N.d, 8, r); if (!i) continue; const o = { i }; val(o, 'l', str(N.d, 9, r)); val(o, 'pl', num(cell(N.d, 10, r))); val(o, 'q', num(cell(N.d, 11, r))); val(o, 'pr', num(cell(N.d, 12, r))); m.ostk['x' + r] = o; }
   return { rows, n, sum, m };
 }
+/* ---------- обмен с компьютером ----------
+   Журнал sync/reg: номер записи -> [вид, метка изменения, удалено, 10 полей]. Такой же журнал ведет макрос в книге Excel.
+   Побеждает более поздняя метка. Номера с X получили записи из старых файлов без номеров: их узнаем по содержанию. */
+const SY = 'UB-SYNC-1', isRec = t => t === 's' || t === 'b' || t === 'p';
+const F = { s: ['d', 'c', 'r', 'cl', 'i', 'l', 'pl', 'q', 'p', 'n'], b: ['d', 'sp', 'i', 'l', 'pl', 'q', 'p', 'n'], p: ['d', 'o', 'r', 'w', 'a', 's', 'n'] };
+const toSer = s => /^\d{4}-\d\d-\d\d$/.test(s || '') ? Math.round(Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8)) / 864e5) + 25569 : '';
+const fromSer = v => { if (typeof v === 'number') return v > 0 ? new Date(Math.round((v - 25569) * 864e5)).toISOString().slice(0, 10) : ''; const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(v || ''); return m ? `${m[3]}-${pad(m[2])}-${pad(m[1])}` : ''; };
+const val1 = v => v == null ? '' : typeof v === 'string' ? v.trim() : v;
+const sySig = a => a[0] + '\u0001' + [...Array(10)].map((_, i) => { const v = a[3 + i] ?? ''; return typeof v === 'number' ? String(+v.toPrecision(15)) : v; }).join('\u0001');
+function syScan() { /* все, что сейчас есть: номер -> { a: запись журнала, at: где лежит } */
+  const m = new Map(), add = (id, t, f, at) => m.set(id, { a: [t, 0, 0, ...f], at });
+  for (const x of [...[...sale].reverse(), ...[...buy].reverse(), ...[...pay].reverse()])
+    add(/^x\d+$/.test(x.id) ? `X${epoch()}-${x.id.slice(1)}` : x.id, x.k, F[x.k].map(k => k === 'd' ? toSer(x.d) : val1(x[k])), x);
+  for (const k of LISTS) for (const n of list(k)) add(`L|${k}|${n.trim()}`, 'L', [k, n.trim(), k === 'item' ? num(obj(k)[n].p) ?? '' : ''], n);
+  for (const k of ['ocli', 'osup']) for (const [n, s] of Object.entries(obj(k))) if (num(s) != null) add(`O|${k}|${n.trim()}`, 'O', [k, n.trim(), num(s)], n);
+  for (const x of ostk()) if (x.i) { const b = `K|${x.i.trim()}|${val1(x.l)}`; let id = b; for (let n = 2; m.has(id); n++) id = b + '#' + n; add(id, 'K', [x.i.trim(), val1(x.l), num(x.pl) ?? '', num(x.q) ?? '', num(x.pr) ?? ''], x.id); }
+  if ((main.firm || '').trim()) add('F', 'F', [main.firm.trim()]);
+  if (openCash()) add('C', 'C', [openCash()]);
+  return m;
+}
+async function syncStamp() { /* отметить, что изменилось с прошлого обмена */
+  const old = (await db.doc('sync/reg').get()).data()?.r || {}, cur = syScan(), reg = new Map(Object.entries(old));
+  let now = Date.now() - new Date().getTimezoneOffset() * 6e4;
+  for (const a of reg.values()) if (a[1] >= now) now = a[1] + 1;
+  for (const [id, { a }] of cur) { const b = reg.get(id); a[1] = b && !b[2] && sySig(b) === sySig(a) ? b[1] : now; reg.set(id, a); }
+  for (const [id, a] of reg) if (!a[2] && !cur.has(id)) reg.set(id, [a[0], now, 1, ...a.slice(3)]);
+  await db.doc('sync/reg').set({ r: Object.fromEntries(reg) });
+  return reg;
+}
+function syncSheet(reg) {
+  const e = v => v === '' || v == null ? null : typeof v === 'string' ? '_' + v : v;
+  return XLSX.utils.aoa_to_sheet([[SY], ...[...reg].map(([id, a]) => [e(id), e(a[0]), a[1], a[2], 0, ...[...Array(10)].map((_, i) => e(a[3 + i]))])]);
+}
+async function syncPlan(ws) {
+  const v = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }), d = x => x == null ? '' : typeof x === 'string' ? x.slice(1) : x;
+  if (v[0]?.[0] !== SY) return { err: 1, msg: L('Этот файл не похож на учетную базу.', 'Bu dosya kayıt dosyası değil.') };
+  const rm = new Map(v.slice(1).filter(r => r[0]).map(r => [d(r[0]), [d(r[1]), +r[2], +r[3], ...[...Array(10)].map((_, i) => d(r[5 + i]))]]));
+  const reg = await syncStamp(), at = new Map([...syScan()].map(([id, x]) => [id, x.at])), ops = new Map(), moved = new Map(), by = new Map();
+  for (const [id, a] of reg) if (!a[2] && isRec(a[0]) && !rm.has(id)) { const s = sySig(a); by.has(s) ? by.get(s).push(id) : by.set(s, [id]); }
+  for (const [id, a] of rm) {
+    if (!reg.has(id) && !a[2] && isRec(a[0])) {
+      const q = by.get(sySig(a)), j = q ? q.findIndex(x => id[0] === 'X' || x[0] === 'X') : -1;
+      if (j >= 0) { const x = q.splice(j, 1)[0]; reg.set(id, reg.get(x)); reg.delete(x); moved.set(id, at.get(x)); at.set(id, at.get(x)); }
+    }
+    const b = reg.get(id);
+    if (!b) { reg.set(id, a); if (!a[2]) ops.set(id, 'a'); }
+    else if (a[1] > b[1]) { if (!a[2] && b[2]) ops.set(id, 'a'); else if (a[2] && !b[2]) ops.set(id, 'd'); else if (!a[2] && sySig(a) !== sySig(b)) ops.set(id, 'c'); reg.set(id, a); }
+  }
+  const n = { a: 0, c: 0, d: 0, l: 0, out: 0 };
+  for (const [id, o] of ops) n[isRec(reg.get(id)[0]) ? o : 'l']++;
+  for (const [id, a] of reg) if (isRec(a[0])) { const r = rm.get(id); if (r ? a[1] > r[1] && (a[2] !== r[2] || (!a[2] && sySig(a) !== sySig(r))) : !a[2]) n.out++; }
+  if (!ops.size) { await syncSave({ reg, moved, ops, at }); return { msg: L('Новых изменений в файле нет, все уже загружено.', 'Dosyada yeni değişiklik yok.') + syncLeft(n.out) }; }
+  return { ops, reg, moved, at, n };
+}
+const syncLeft = k => k ? ' ' + L(`Записей, которых еще нет на компьютере: ${k}. Сделайте шаг 1.`, `Bilgisayarda olmayan kayıt: ${k}. 1. adımı yapın.`) : '';
+const syncHtml = () => `<div class="note">${kpi([[L('Новых записей', 'Yeni kayıt'), imp.n.a], [L('Изменено', 'Değişen'), imp.n.c], [L('Удалено', 'Silinen'), imp.n.d, imp.n.d ? 'red' : ''], [L('Списки и остатки', 'Listeler ve açılış'), imp.n.l]])}</div><button class="btn" style="width:100%;margin-top:10px" data-a="syncgo">${L('Загрузить изменения', 'Değişiklikleri yükle')}</button>`;
+async function syncSave({ reg, moved, ops, at }) {
+  const upd = new Map(), fresh = [], patch = {}, e = epoch(), run = uid();
+  const set = (doc, id, row) => { if (!upd.has(doc)) upd.set(doc, {}); upd.get(doc)[id] = row; };
+  const row = a => { const o = { k: a[0] }; F[a[0]].forEach((k, i) => { const v = a[3 + i]; o[k] = k === 'd' ? fromSer(v) : k === 'c' || k === 'o' ? (v === '' ? null : +v) : ['pl', 'q', 'p', 's'].includes(k) ? (v === '' ? null : num(v) ?? v) : String(v); }); return o; };
+  const main1 = (k, n, v) => { (patch[k] ||= {})[n] = v; };
+  let t = Date.now();
+  for (const [id, x] of moved) { set(x.doc, x.id, null); if (ops.get(id) !== 'd') fresh.push([id, { ...row(reg.get(id)), t: x.t || t }]); }
+  for (const [id, o] of ops) {
+    const a = reg.get(id), x = at.get(id);
+    if (isRec(a[0])) {
+      if (moved.has(id)) continue;
+      if (x) set(x.doc, x.id, o === 'd' ? null : { ...row(a), t: x.t || t }); else if (o !== 'd') fresh.push([id, { ...row(a), t: t += .001 }]);
+    } else if (a[0] === 'L') main1(a[3], x ?? a[4], o === 'd' ? (a[4] === A_DEBT || a[4] === A_SUP ? obj('art')[x] : null) : { o: obj(a[3])[x]?.o || (t += 1), ...(a[3] === 'item' ? { p: num(a[5]) } : {}) });
+    else if (a[0] === 'O') main1(a[3], x ?? a[4], o === 'd' ? null : num(a[5]) || 0);
+    else if (a[0] === 'K') main1('ostk', x ?? uid(), o === 'd' ? null : { i: String(a[3]), l: String(a[4]), pl: num(a[5]), q: num(a[6]), pr: num(a[7]) });
+    else if (a[0] === 'F') patch.firm = o === 'd' ? '' : String(a[3]);
+    else if (a[0] === 'C') patch.open = o === 'd' ? 0 : num(a[3]) || 0;
+  }
+  let part = {}, size = 0, k = 0;
+  const send = async () => { if (size) await db.doc(`rows/${e}-y${run}-${++k}`).set({ e, r: part }); part = {}; size = 0; };
+  for (const [id, r] of fresh) { part[id] = r; size += JSON.stringify(r).length + 30; if (size > 55000) await send(); }
+  await send();
+  for (const [doc, r] of upd) await put('rows/' + doc, { r });
+  if (Object.keys(patch).length) await put('base/main', patch);
+  await db.doc('sync/reg').set({ r: Object.fromEntries(reg) });
+}
+async function syncApply() {
+  const job = imp; if (busy || !job?.ops) return;
+  busy = true; setImp({ msg: L('Загружаю…', 'Yükleniyor…') });
+  try { await syncSave(job); imp = { msg: L('Готово, изменения с компьютера загружены.', 'Tamam, değişiklikler yüklendi.') + syncLeft(job.n.out) }; }
+  catch (er) { console.error(er); imp = { err: 1, msg: L('Загрузка не удалась. Выберите файл еще раз.', 'Yükleme başarısız. Dosyayı tekrar seçin.') }; }
+  busy = false; render();
+}
 async function doImport() { /* новая база пишется рядом и включается одной записью, поэтому обрыв связи ничего не портит */
   const job = imp, e = uid(), old = [...docs.keys()]; let part = {}, size = 0, k = 0, c = 0, done = 0;
   const send = async () => { if (!c) return; await db.doc(`rows/${e}-x-${++k}`).set({ e, r: part }); done += c; part = {}; size = 0; c = 0; setImp({ msg: L('Загружаю: ', 'Yükleniyor: ') + done + ' / ' + job.rows.length }); };
@@ -608,13 +700,14 @@ async function doImport() { /* новая база пишется рядом и 
     setImp({ msg: L('Загружаю…', 'Yükleniyor…') });
     for (let i = 0; i < job.rows.length; i++) { part['x' + i] = job.rows[i]; size += JSON.stringify(job.rows[i]).length + 12; c++; if (size > 55000) await send(); }
     await send();
+    await db.doc('sync/reg').set({ r: {} });
     await db.doc('base/main').set({ ...job.m, e });
     imp = { msg: L('Готово. Проверьте итоги на главной.', 'Tamam. Ana sayfada toplamları kontrol edin.') };
     for (const id of old) db.doc('rows/' + id).delete().catch(() => {});
   } catch (er) { console.error(er); imp = { err: 1, msg: L('Загрузка не удалась, прежние записи на месте. ', 'Yükleme başarısız, eski kayıtlar duruyor. ') + why(er) }; }
   render();
 }
-function buildBook() {
+function buildBook(reg) {
   const wb = XLSX.utils.book_new(), asc = a => [...a].reverse();
   const ser = s => s ? { t: 'n', v: Math.round(Date.UTC(+s.slice(0, 4), s.slice(5, 7) - 1, +s.slice(8)) / 864e5) + 25569, z: 'dd.mm.yyyy' } : null;
   const add = (name, title, hdr, rows, w) => { const ws = XLSX.utils.aoa_to_sheet([[], [title], [], [], hdr, ...rows]); ws['!cols'] = w.map(wch => ({ wch })); XLSX.utils.book_append_sheet(wb, ws, name); return ws; };
@@ -638,6 +731,7 @@ function buildBook() {
   const l = [[0, 2, 'СПИСКИ / LİSTELER'], [3, 5, 'Цена'], [8, 5, 'Название фирмы'], [8, 6, main.firm]];
   LISTS.forEach((key, j) => { const c = [0, 1, 2, 4, 5, 6][j]; l.push([c, 5, listName(key)]); list(key).forEach((n, i) => { l.push([c, 6 + i, n]); if (key === 'item') l.push([3, 6 + i, num(obj('item')[n].p)]); }); });
   XLSX.utils.book_append_sheet(wb, grid(l), 'Списки - Listeler');
+  XLSX.utils.book_append_sheet(wb, syncSheet(reg), 'Sync'); wb.Workbook = { Sheets: wb.SheetNames.map(n => ({ name: n, Hidden: n === 'Sync' ? 1 : 0 })) };
   return XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: true });
 }
 
@@ -780,8 +874,8 @@ const acts = {
     busy = false; render();
   },
   async invCopy() { try { await navigator.clipboard.writeText(invText()); toast(L('Скопировано, можно вставить в сообщение', 'Kopyalandı')); } catch { toast(L('Не удалось скопировать', 'Kopyalanamadı')); } },
-  invPic, impgo: () => doImport(),
-  async xsave(v, b) { b.disabled = true; try { await xlsxLib(); await saveFile(L('Учетная база с телефона ', 'Kayit sistemi ') + today() + '.xlsx', new Blob([buildBook()])); } catch (e) { console.error(e); toast(L('Файл не создан, проверьте связь', 'Dosya oluşturulamadı')); } b.disabled = false; },
+  invPic, impgo: () => doImport(), syncgo: () => syncApply(),
+  async xsave(v, b) { b.disabled = true; try { await xlsxLib(); await saveFile(L('Учетная база с телефона ', 'Kayit sistemi ') + today() + '.xlsx', new Blob([buildBook(await syncStamp())])); } catch (e) { console.error(e); toast(L('Файл не создан, проверьте связь', 'Dosya oluşturulamadı')); } b.disabled = false; },
   firm: () => quietSave(saveMain({ firm: $('m-firm').value.trim() })),
   delname(v) { const k = view.lst, old = { ...obj(k)[v] }; saveMain({ [k]: { [v]: null } }).catch(e => toast(why(e))); toast(L('Удалено из списка', 'Listeden silindi'), L('Вернуть', 'Geri al'), () => quietSave(saveMain({ [k]: { [v]: old } }))); }
 };
