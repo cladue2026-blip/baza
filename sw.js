@@ -1,5 +1,5 @@
 /* Программа целиком сохраняется в телефоне и открывается без интернета. При обновлении файлов смените номер. */
-const NAME = 'uchet-4';
+const NAME = 'uchet-6';
 const FILES = ['./', 'index.html', 'local.js', 'xlsx.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(NAME);
