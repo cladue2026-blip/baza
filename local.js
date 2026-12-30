@@ -51,11 +51,22 @@
     };
   }
 
-  const TYPES = { png: 'image/png', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  const TYPES = { png: 'image/png', pdf: 'application/pdf', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  const base64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(b); });
+  /* печать: на Android готовый PDF уходит в системное окно печати, в браузере печатаются листы-картинки */
+  async function print(name, pdf, P) {
+    if (window.AndroidApp) { if (AndroidApp.print(name, await base64(pdf), P.jpg.length, P.wide) !== 'ok') throw { code: 'unavailable' }; return; }
+    document.getElementById('paper')?.remove();
+    const d = document.createElement('div'); d.id = 'paper';
+    d.innerHTML = `<style>@page{size:A4 ${P.wide ? 'landscape' : 'portrait'};margin:0}</style>`;
+    for (const b of P.jpg) { const i = new Image(); i.src = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); d.append(i); await i.decode(); }
+    document.body.append(d);
+    window.print();
+  }
   async function save({ filename, data }) {
     const ext = filename.split('.').pop(), file = new File([data], filename, { type: TYPES[ext] || '' });
     if (window.AndroidApp) {
-      const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(file); });
+      const b64 = await base64(file);
       const res = AndroidApp.save(filename, TYPES[ext], b64);
       if (res === 'no') throw { code: 'unavailable' };
       if (res === 'ask') throw { code: 'declined' }; /* дальше телефон сам спросит, куда сохранить */
@@ -81,6 +92,7 @@
   let made;
   window.claude = { use: async n => n === 'db' ? (made ||= makeDb().catch(e => { console.error(e); return null; })) : n === 'downloads' ? { save } : null };
   window.LOCAL = {
+    print,
     note(count) {
       const app = window.AndroidApp || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
       if (!app && matchMedia('(pointer:coarse)').matches) return `<p class="note">${ru() ? 'Сначала добавьте программу на экран телефона и вносите записи уже оттуда: iPhone: «Поделиться», «На экран Домой». Android: меню браузера, «Добавить на главный экран».' : 'Önce programı ana ekrana ekleyin ve kayıtları oradan girin.'}</p>`;

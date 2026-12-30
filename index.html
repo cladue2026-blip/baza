@@ -213,6 +213,7 @@ nav .plus span{background:var(--btn);color:#fff;border-radius:16px;width:56px;he
 #toast button{font-weight:700;text-decoration:underline;min-height:32px}
 @media(min-width:600px){.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}}
 }</style>
+<style>#paper{display:none}@media print{html,body{height:auto;margin:0;background:#fff}body>*{display:none!important}body>#paper{display:block!important}#paper img{display:block;width:100%;break-after:page}#paper img:last-child{break-after:auto}}</style>
 </head>
 <body>
 <script src="local.js"></script>
@@ -474,7 +475,7 @@ const reps = {
   inv() {
     const v = invData();
     return period('inv') + sel('cli', 'cli', L('Контрагент', 'Cari'), false) + sel('resp', 'resp', L('Ответственное лицо', 'Sorumlu kişi')) + (!flt.cli ? none(L('Выберите контрагента, чтобы получить накладную', 'İrsaliye için cari seçin')) : !v.rows.length ? none(L('За этот период продаж ему нет', 'Bu dönemde satış yok')) : `
-    <section class="panel"><div class="head"><h2>${L('Накладная', 'İrsaliye')}</h2><span>${v.when}</span></div><p>${esc(main.firm || '')}<br>${L('Кому', 'Cari')}: <b>${esc(flt.cli)}</b></p>
+    <section class="panel"><div class="head"><h2>${L('Накладная', 'İrsaliye')}</h2><span>${v.when}</span></div><p>${L('Кому', 'Cari')}: <b>${esc(flt.cli)}</b></p>
     <table><thead><tr><th>${L('Товар', 'Ürün')}</th><th>${L('Кол-во', 'Miktar')}</th><th>${L('Цена', 'Fiyat')}</th><th>${L('Сумма', 'Tutar')}</th></tr></thead><tbody>${v.rows.map(x => `<tr><td>${esc([x.i, x.l].filter(Boolean).join(' '))}${num(x.pl) ? `<br><small>${qty(x.pl)} ${L('мест', 'kasa')}</small>` : ''}</td><td>${qty(x.q)}</td><td>${fmt(x.p)}</td><td>${fmt(x.sum)}</td></tr>`).join('')}</tbody></table>
     ${kpi([[L('Итого', 'Toplam'), fmt(v.sum), 'main'], [L('Наличка', 'Nakit'), fmt(v.cash)], [L('В долг', 'Veresiye'), fmt(v.sum - v.cash)], [L('Весь долг на дату', 'Toplam borç'), fmt(v.debt), 'red'], [L('Мест', 'Kasa'), qty(v.pl)]])}
     <div class="acts"><button class="btn" data-a="invCopy">${L('Скопировать текст', 'Metni kopyala')}</button>${dl ? `<button class="btn sec" data-a="invPic">${L('Картинкой', 'Resim olarak')}</button>` : ''}</div></section>`);
@@ -490,7 +491,7 @@ function invData() {
 }
 function invText() {
   const v = invData();
-  return [main.firm, L('Накладная', 'İrsaliye') + ' ' + v.when, L('Кому', 'Cari') + ': ' + flt.cli, '', ...v.rows.map((x, i) => `${i + 1}. ${[x.i, x.l].filter(Boolean).join(' ')}: ${num(x.pl) ? qty(x.pl) + ' ' + L('мест', 'kasa') + ', ' : ''}${qty(x.q)} × ${fmt(x.p)} = ${fmt(x.sum)}`), '',
+  return [L('Накладная', 'İrsaliye') + ' ' + v.when, L('Кому', 'Cari') + ': ' + flt.cli, '', ...v.rows.map((x, i) => `${i + 1}. ${[x.i, x.l].filter(Boolean).join(' ')}: ${num(x.pl) ? qty(x.pl) + ' ' + L('мест', 'kasa') + ', ' : ''}${qty(x.q)} × ${fmt(x.p)} = ${fmt(x.sum)}`), '',
     L('Итого', 'Toplam') + ': ' + fmt(v.sum), L('Наличка', 'Nakit') + ': ' + fmt(v.cash), L('В долг', 'Veresiye') + ': ' + fmt(v.sum - v.cash), L('Весь долг на дату', 'Toplam borç') + ': ' + fmt(v.debt)].filter((x, i) => i || x).join('\n');
 }
 async function invPic() {
@@ -498,7 +499,7 @@ async function invPic() {
   c.width = W; c.height = Math.min(H, 16000);
   const T = (s, x, y, size, bold, right, col = '#142016', max) => { g.font = `${bold ? 700 : 400} ${size}px "Golos Text",sans-serif`; g.fillStyle = col; g.textAlign = right ? 'right' : 'left'; g.fillText(s, x, y, max); };
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height); g.fillStyle = '#1d5a34'; g.fillRect(0, 0, W, 170);
-  T(main.firm || '', 50, 75, 44, 1, 0, '#fff', 600); T(L('Накладная', 'İrsaliye') + '  ' + v.when, 50, 135, 34, 0, 0, '#fff', 980);
+  T(L('Накладная', 'İrsaliye') + '  ' + v.when, 50, 107, 42, 1, 0, '#fff', 980);
   T(L('Кому', 'Cari') + ': ' + flt.cli, 50, 240, 40, 1, 0, '#142016', 980);
   let y = 315; const m = '#566257'; T(L('Товар', 'Ürün'), 50, y, 28, 0, 0, m); T(L('Мест', 'Kasa'), 560, y, 28, 0, 1, m); T(L('Кол-во', 'Miktar'), 710, y, 28, 0, 1, m); T(L('Цена', 'Fiyat'), 850, y, 28, 0, 1, m); T(L('Сумма', 'Tutar'), 1030, y, 28, 0, 1, m);
   for (const x of v.rows) { g.fillStyle = '#d9ddd0'; g.fillRect(50, y + 18, 980, 2); y += lh; T([x.i, x.l].filter(Boolean).join(' '), 50, y, 32, 0, 0, '#142016', 420); T(num(x.pl) ? qty(x.pl) : '', 560, y, 32, 0, 1); T(qty(x.q), 710, y, 32, 0, 1); T(fmt(x.p), 850, y, 32, 0, 1); T(fmt(x.sum), 1030, y, 32, 1, 1, '#142016', 170); }
@@ -511,7 +512,123 @@ async function saveFile(filename, data) {
   try { await dl.save({ filename, data }); toast(L('Файл передан на сохранение', 'Dosya kaydedildi')); }
   catch (e) { if (e?.code !== 'declined') toast(e?.code === 'host_unavailable' ? L('Здесь сохранить нельзя. Откройте страницу в браузере.', 'Burada kaydedilemiyor. Sayfayı tarayıcıda açın.') : L('Файл не сохранен', 'Dosya kaydedilmedi')); }
 }
-const reports = () => chips('rep', view.rep, [['kassa', L('Касса', 'Kasa')], ['calc', L('Расчет', 'Hesap')], ['cli', L('Должники', 'Borçlular')], ['sup', L('Поставщики', 'Tedarikçiler')], ['stock', L('Склад', 'Depo')], ['profit', L('Прибыль', 'Kâr')], ['inv', L('Накладная', 'İrsaliye')]]) + reps[view.rep]();
+/* ---------- печать и PDF ----------
+   Отчет рисуется на листах А4 картинкой: так русские и турецкие буквы одинаковы на любом телефоне и принтере. */
+function repDoc() {
+  const k = view.rep, who = flt.resp || L('Все', 'Hepsi'), wh = (f, t) => f < '1900' && t > '9000' ? L('весь период', 'tüm dönem') : f === t ? dmy(f) : dmy(f) + ' – ' + dmy(t);
+  const title = { kassa: L('Касса', 'Kasa'), calc: L('Расчет', 'Hesap'), cli: L('Должники', 'Borçlular'), sup: L('Поставщики', 'Tedarikçiler'), stock: L('Склад', 'Depo'), profit: L('Валовая прибыль', 'Brüt kâr'), inv: L('Накладная', 'İrsaliye') }[k];
+  const sum = (a, f) => round(a.reduce((s, r) => s + (f(r) || 0), 0), 3), T = L('ИТОГО', 'TOPLAM'), per1 = (f, t) => L('Период', 'Dönem') + ': ' + wh(f, t), R = 1;
+  if (k === 'kassa') {
+    const [f, t] = span(k), c = kassa(f, t, flt.resp), plus = x => x.k === 's' || x.o === 1;
+    return { title, sub: [per1(f, t), L('Ответственный', 'Sorumlu') + ': ' + who], kpi: [[L('Остаток на начало', 'Açılış bakiyesi'), fmt(c.open)], [L('Наличка из продаж', 'Nakit satış'), fmt(c.nal)], [L('Приход из оплат', 'Ödeme girişi'), fmt(c.inn)], [L('Расход', 'Çıkış'), fmt(c.out)], [L('В кассе на конец', 'Kasa kapanış'), fmt(c.end), 1]],
+      cols: [[L('Дата', 'Tarih'), 14], [L('От кого / кому', 'Kimden / kime'), 21], [L('Статья, товар', 'Konu, ürün'), 25], [L('Ответственный', 'Sorumlu'), 16], [L('Приход', 'Giriş'), 13, R], [L('Расход', 'Çıkış'), 13, R]],
+      rows: c.rows.map(x => [dmy(x.d), x.k === 's' ? x.cl : x.w, x.k === 's' ? L('Продажа', 'Satış') + ': ' + [x.i, x.l].filter(Boolean).join(' ') : [half(x.a), x.n].filter(Boolean).join(', '), x.r, plus(x) ? fmt(x.sum) : '', plus(x) ? '' : fmt(x.sum)]), total: [T, '', '', '', fmt(c.nal + c.inn), fmt(c.out)] };
+  }
+  if (k === 'calc') {
+    const [f, t] = span(k), c = calc(flt.g, f, t, flt), S = c.T, g = flt.g, dash = v => c.money ? fmt(v) : '–', N = { resp: L('Ответственный', 'Sorumlu'), cli: L('Контрагент', 'Cari'), item: L('Товар', 'Ürün'), lot: L('Партия', 'Parti') };
+    const cap = { resp: [N.resp], cli: [N.cli], item: [N.item], lot: [N.lot], both: [N.item, N.lot], who: [N.resp, N.cli, N.item, N.lot], list: [L('Дата', 'Tarih'), N.resp, N.cli, N.item, N.lot] }[g], w1 = cap.length === 1 ? 26 : cap.length === 2 ? 18 : 14;
+    const flts = [['resp', N.resp], ['cli', N.cli], ['item', N.item], ['lot', N.lot]].filter(x => flt[x[0]]).map(x => x[1] + ': ' + flt[x[0]]).join(', ');
+    return { title, wide: 1, sub: [per1(f, t), flts || L('Все ответственные, контрагенты и товары', 'Tüm sorumlular, cariler ve ürünler')], kpi: [[L('Продано всего', 'Toplam satış'), fmt(S.sum), 1], [L('За наличку', 'Nakit'), fmt(S.cash)], [L('В долг', 'Veresiye'), fmt(S.debt)], [L('Оплачено долга', 'Ödenen borç'), dash(S.paid)], [L('Получено наличными', 'Alınan nakit'), dash(S.cash + S.paid)], [L('Остаток долга', 'Kalan borç'), dash(S.left), 1]],
+      cols: [...cap.map(n => [n, w1]), [L('Мест', 'Kasa'), 8, R], [L('Кол-во', 'Miktar'), 9, R], [L('Цена', 'Fiyat'), 9, R], [L('Продано', 'Satış'), 12, R], [L('Наличка', 'Nakit'), 12, R], [L('В долг', 'Veresiye'), 12, R], ...(c.rowMoney ? [[L('Оплачено', 'Ödenen'), 12, R], [L('Остаток', 'Kalan'), 12, R]] : [])],
+      rows: c.rows.map(r => [...(g === 'list' ? [dmy(r.x.d), r.x.r, r.x.cl, r.x.i, r.x.l] : r.p.map((v, i) => i || v ? v : L('Не указано', 'Belirtilmemiş'))), r.pl ? qty(r.pl) : '', qty(r.q), r.q ? fmt(r.sum / r.q) : '', fmt(r.sum), fmt(r.cash), fmt(r.debt), ...(c.rowMoney ? [fmt(r.paid), fmt(r.left)] : [])]),
+      total: [...cap.map((_, i) => i ? '' : T), qty(S.pl), qty(S.q), S.q ? fmt(S.sum / S.q) : '', fmt(S.sum), fmt(S.cash), fmt(S.debt), ...(c.rowMoney ? [fmt(S.paid), fmt(S.left)] : [])] };
+  }
+  if (k === 'cli' || k === 'sup') {
+    const b = balances(k), c = k === 'cli', a = b.rows;
+    return { title, sub: [L('На дату', 'Tarih') + ': ' + dmy(today())], kpi: [[c ? L('Нам должны', 'Alacaklar toplamı') : L('Мы должны', 'Borçlarımız toplamı'), fmt(b.left), 1], [L('Человек в списке', 'Kişi sayısı'), String(a.length)]],
+      cols: [['№', 6], [c ? L('Контрагент', 'Cari') : L('Поставщик', 'Tedarikçi'), 34], [L('На начало', 'Açılış'), 15, R], [c ? L('Продано в долг', 'Veresiye satış') : L('Закуплено', 'Alınan mal'), 15, R], [L('Оплачено', 'Ödenen'), 15, R], [L('Остаток долга', 'Kalan borç'), 15, R]],
+      rows: a.map((r, i) => [String(i + 1), r.n || L('Не указано', 'Belirtilmemiş'), fmt(r.open), fmt(r.plus), fmt(r.paid), fmt(r.left)]), total: ['', T, fmt(sum(a, r => r.open)), fmt(sum(a, r => r.plus)), fmt(sum(a, r => r.paid)), fmt(b.left)] };
+  }
+  if (k === 'stock') {
+    const s = stock(flt.byItem), a = s.rows, lot = !flt.byItem;
+    return { title, sub: [L('На дату', 'Tarih') + ': ' + dmy(today())], kpi: [[L('Остаток, кол-во', 'Kalan miktar'), qty(s.q), 1], [L('Остаток мест', 'Kalan kasa'), qty(s.pl)]],
+      cols: [[L('Товар', 'Ürün'), 28], ...(lot ? [[L('Партия', 'Parti'), 14]] : []), [L('На начало', 'Açılış'), 12, R], [L('Закуплено', 'Alınan'), 12, R], [L('Продано', 'Satılan'), 12, R], [L('Остаток', 'Kalan'), 12, R], [L('Мест', 'Kasa'), 10, R]],
+      rows: a.map(r => [r.i, ...(lot ? [r.l] : []), qty(r.open), qty(r.plus), qty(r.minus), qty(r.q), qty(r.pl)]), total: [T, ...(lot ? [''] : []), qty(sum(a, r => r.open)), qty(sum(a, r => r.plus)), qty(sum(a, r => r.minus)), qty(s.q), qty(s.pl)] };
+  }
+  if (k === 'profit') {
+    const [f, t] = span(k), p = profit(f, t, flt.resp, flt.byItem), base = p.sum - p.no, lot = !flt.byItem, pct = (g, b) => b ? fmt(g / b * 100) + '%' : '';
+    return { title, wide: 1, sub: [per1(f, t), L('Ответственный', 'Sorumlu') + ': ' + who], kpi: [[title, fmt(p.gain), 1], [L('Продано на сумму', 'Satış tutarı'), fmt(p.sum)], [L('Себестоимость', 'Maliyet'), fmt(p.cost)], [L('Без цены закупки', 'Alış fiyatı yok'), fmt(p.no)]],
+      cols: [[L('Товар', 'Ürün'), 24], ...(lot ? [[L('Партия', 'Parti'), 12]] : []), [L('Кол-во', 'Miktar'), 10, R], [L('Купили по', 'Alış'), 11, R], [L('Продали по', 'Satış'), 11, R], [L('Сумма продаж', 'Satış tutarı'), 14, R], [L('Себестоимость', 'Maliyet'), 14, R], [L('Прибыль', 'Kâr'), 13, R], ['%', 9, R]],
+      rows: p.rows.map(r => [r.i, ...(lot ? [r.l] : []), qty(r.q), r.cq ? fmt(r.cost / r.cq) : '–', r.q ? fmt(r.sum / r.q) : '', fmt(r.sum), r.no && !r.cost ? '–' : fmt(r.cost), r.no && !r.cost ? '–' : fmt(r.gain), pct(r.gain, r.sum - r.no)]), total: [T, ...(lot ? [''] : []), qty(sum(p.rows, r => r.q)), '', '', fmt(p.sum), fmt(p.cost), fmt(p.gain), pct(p.gain, base)] };
+  }
+  if (!flt.cli) return null;
+  const v = invData(); if (!v.rows.length) return null;
+  return { title, file: title + ' ' + flt.cli, sub: [v.when, L('Кому', 'Cari') + ': ' + flt.cli], kpi: [[L('Итого', 'Toplam'), fmt(v.sum), 1], [L('Наличка', 'Nakit'), fmt(v.cash)], [L('В долг', 'Veresiye'), fmt(v.sum - v.cash)], [L('Весь долг на дату', 'Toplam borç'), fmt(v.debt), 1]],
+    cols: [['№', 6], [L('Товар', 'Ürün'), 32], [L('Партия', 'Parti'), 14], [L('Мест', 'Kasa'), 10, R], [L('Кол-во', 'Miktar'), 12, R], [L('Цена', 'Fiyat'), 12, R], [L('Сумма', 'Tutar'), 14, R]],
+    rows: v.rows.map((x, i) => [String(i + 1), x.i, x.l, num(x.pl) ? qty(x.pl) : '', qty(x.q), fmt(x.p), fmt(x.sum)]), total: ['', L('ИТОГО', 'TOPLAM'), '', qty(v.pl), qty(sum(v.rows, x => num(x.q))), '', fmt(v.sum)] };
+}
+const MAXP = 120;
+async function repPages(d) { /* листы 150 точек на дюйм, для четкой печати рисуются крупнее */
+  await document.fonts?.ready;
+  const W = d.wide ? 1754 : 1240, H = d.wide ? 1240 : 1754, M = 60, IN = W - 2 * M, LH = 27, END = H - 80, sumW = d.cols.reduce((s, c) => s + c[1], 0);
+  const c = document.createElement('canvas'), g = c.getContext('2d'), font = (z, b) => { g.font = `${b ? 700 : 400} ${z}px "Golos Text",Roboto,Arial,sans-serif`; };
+  let x = M; const cols = d.cols.map(([n, w, r]) => { const o = { n, r, x, w: IN * w / sumW }; x += o.w; return o; });
+  const wrap = (s, w) => { /* по словам, а слишком длинное слово по буквам */
+    const out = []; let cur = '';
+    for (let q of String(s ?? '').split(/\s+/)) { while (q) { const t = cur ? cur + ' ' + q : q; if (g.measureText(t).width <= w) { cur = t; q = ''; } else if (cur) { out.push(cur); cur = ''; } else { let n = q.length - 1; while (n > 1 && g.measureText(q.slice(0, n)).width > w) n--; n = Math.max(1, n); out.push(q.slice(0, n)); q = q.slice(n); } } }
+    if (cur || !out.length) out.push(cur); return out;
+  };
+  const cells = (r, b) => { font(21, b); const a = r.map((s, i) => cols[i].r ? [String(s ?? '')] : wrap(s, cols[i].w - 16)); return { a, b, h: Math.max(...a.map(q => q.length)) * LH + 14 }; };
+  const head = { a: cols.map(o => { font(19, 1); return wrap(o.n, o.w - 16); }) }; head.h = Math.max(...head.a.map(q => q.length)) * 24 + 16;
+  const per = d.kpi.length > 4 && !d.wide ? 3 : Math.min(d.kpi.length, 6), kh = 86, top = 170 + d.sub.length * 32 + Math.ceil(d.kpi.length / per) * (kh + 12) + 16;
+  const rows = d.rows.map(r => cells(r)), tot = cells(d.total, 1), pages = [[]]; let y = top + head.h;
+  for (const r of [...rows, tot]) { if (y + r.h > END) { pages.push([]); y = 100 + head.h; } pages[pages.length - 1].push(r); y += r.h; }
+  if (pages.length > MAXP) throw { code: 'long' };
+  const K = pages.length > 25 ? 1 : 1.5; c.width = W * K; c.height = H * K;
+  const put = (s, px, py, right, max, col = '#142016') => { g.fillStyle = col; g.textAlign = right ? 'right' : 'left'; g.fillText(s, px, py, max); }, stamp = dmy(today()) + ' ' + new Date().toTimeString().slice(0, 5), out = [];
+  for (let p = 0; p < pages.length; p++) {
+    g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    if (!p) {
+      font(42, 1); put(d.title, M, 118, 0, IN, '#1d5a34'); g.fillStyle = '#1d5a34'; g.fillRect(M, 144, IN, 4);
+      font(23); d.sub.forEach((s, i) => put(s, M, 182 + i * 32, 0, IN));
+      const w = (IN - 12 * (per - 1)) / per;
+      d.kpi.forEach(([n, v, b], i) => { const kx = M + (i % per) * (w + 12), ky = 170 + d.sub.length * 32 + Math.floor(i / per) * (kh + 12); g.fillStyle = b ? '#e2ead9' : '#f3f4ec'; g.fillRect(kx, ky, w, kh); font(18); put(n, kx + 12, ky + 28, 0, w - 24, '#566257'); font(29, 1); put(v, kx + 12, ky + 66, 0, w - 24); });
+      y = top;
+    } else { font(20, 1); put([d.title, d.sub[0]].filter(Boolean).join('   '), M, 78, 0, IN, '#566257'); y = 100; }
+    g.fillStyle = '#1d5a34'; g.fillRect(M, y, IN, head.h); font(19, 1);
+    head.a.forEach((q, i) => q.forEach((s, j) => put(s, cols[i].r ? cols[i].x + cols[i].w - 8 : cols[i].x + 8, y + 26 + j * 24, cols[i].r, cols[i].w - 12, '#fff')));
+    y += head.h;
+    for (const r of pages[p]) {
+      if (r.b) { g.fillStyle = '#e2ead9'; g.fillRect(M, y, IN, r.h); }
+      font(21, r.b); r.a.forEach((q, i) => q.forEach((s, j) => put(s, cols[i].r ? cols[i].x + cols[i].w - 8 : cols[i].x + 8, y + 28 + j * LH, cols[i].r, cols[i].w - 12)));
+      y += r.h; g.fillStyle = '#b9c2b4'; g.fillRect(M, y - 1, IN, 1);
+    }
+    font(17); put(stamp, M, H - 40, 0, 400, '#566257'); put(`${p + 1} / ${pages.length}`, W - M, H - 40, 1, 300, '#566257');
+    out.push(new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg', .88))).arrayBuffer()));
+  }
+  c.width = 0;
+  return { jpg: out, w: W * K, h: H * K, wide: !!d.wide };
+}
+function makePdf(P) {
+  const enc = new TextEncoder(), parts = [], at = []; let pos = 0;
+  const add = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); pos += b.length; }, obj = (n, f) => { at[n] = pos; add(n + ' 0 obj\n'); f(); add('\nendobj\n'); };
+  const n = P.jpg.length, [pw, ph] = P.wide ? [841.89, 595.28] : [595.28, 841.89];
+  add('%PDF-1.4\n'); add(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  obj(1, () => add('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2, () => add(`<</Type/Pages/Count ${n}/Kids[${P.jpg.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}]>>`));
+  P.jpg.forEach((b, i) => {
+    const o = 3 + i * 3, s = `q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;
+    obj(o, () => add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I ${o + 2} 0 R>>>>/Contents ${o + 1} 0 R>>`));
+    obj(o + 1, () => add(`<</Length ${s.length}>>stream\n${s}\nendstream`));
+    obj(o + 2, () => { add(`<</Type/XObject/Subtype/Image/Width ${P.w}/Height ${P.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`); add(b); add('\nendstream'); });
+  });
+  const x = pos, m = 3 + n * 3;
+  add(`xref\n0 ${m}\n0000000000 65535 f \n` + at.slice(1).map(v => String(v).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<</Size ${m}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+let papering = false;
+async function paper(how) {
+  if (papering) return;
+  const d = repDoc(); if (!d) return toast(L('Сначала выберите контрагента, у которого есть продажи', 'Önce satışı olan bir cari seçin'));
+  papering = true; toast(L('Готовлю отчет…', 'Rapor hazırlanıyor…'));
+  try {
+    const P = await repPages(d), name = ((d.file || d.title).slice(0, 60).trim() + ' ' + today()).replace(/[\\/:*?"<>|]/g, ' '), pdf = makePdf(P);
+    if (how === 'print') { await LOCAL.print(name, pdf, P); $('toast').innerHTML = ''; } else await saveFile(name + '.pdf', pdf);
+  } catch (e) { console.error(e); toast(e?.code === 'long' ? L('Отчет слишком длинный. Выберите период короче.', 'Rapor çok uzun. Daha kısa bir dönem seçin.') : L('Отчет не создан', 'Rapor oluşturulamadı')); }
+  papering = false;
+}
+const paperBtns = () => `<div class="acts" style="grid-auto-flow:row;grid-template-columns:2fr 3fr"><button class="btn sec" style="padding:0 6px" data-a="repPrint">${L('Печать', 'Yazdır')}</button><button class="btn" style="padding:0 6px" data-a="repPdf">${L('PDF / отправить', 'PDF / gönder')}</button></div>`;
+const reports = () => chips('rep', view.rep, [['kassa', L('Касса', 'Kasa')], ['calc', L('Расчет', 'Hesap')], ['cli', L('Должники', 'Borçlular')], ['sup', L('Поставщики', 'Tedarikçiler')], ['stock', L('Склад', 'Depo')], ['profit', L('Прибыль', 'Kâr')], ['inv', L('Накладная', 'İrsaliye')]]) + paperBtns() + reps[view.rep]();
 
 /* ---------- «Еще» ---------- */
 const back = t => `<div class="head"><h2>${t}</h2><button class="chip" data-a="more" data-v="">${L('Назад', 'Geri')}</button></div>`;
@@ -520,7 +637,6 @@ let imp = null;
 const mores = {
   ''() {
     return `<h2>${L('Настройки и данные', 'Ayarlar ve veriler')}</h2><div class="panel rows" style="padding-block:2px;gap:0">${[['lists', L('Списки', 'Listeler'), L('Люди, товары, партии, статьи', 'Kişiler, ürünler, partiler')], ['open', L('Начальные остатки', 'Açılış bakiyeleri'), L('Касса, долги и товар до начала учета', 'Kasa, borçlar ve stok')], ['xls', L('Обмен с компьютером', 'Bilgisayarla aktarım'), L('Чтобы записи совпадали, и копия базы', 'Eşitleme ve yedek')]].map(([v, n, s]) => `<button class="row" data-a="more" data-v="${v}"><b>${n}</b><span class="v">›</span><small class="full">${s}</small></button>`).join('')}</div>
-    <section class="panel"><label>${L('Название фирмы', 'Firma adı')}<input id="m-firm" value="${esc(main.firm || '')}"></label><button class="btn sec" data-a="firm">${L('Сохранить название', 'Adı kaydet')}</button></section>
     <p class="hint">${L(`В базе: продаж ${sale.length}, закупок ${buy.length}, оплат ${pay.length}.`, `Kayıtlar: satış ${sale.length}, alış ${buy.length}, ödeme ${pay.length}.`)}</p>`;
   },
   lists() {
@@ -838,7 +954,7 @@ const quietSave = p => wait(p).then(() => toast(L('Сохранено', 'Kaydedi
 /* ---------- отрисовка ---------- */
 function render() {
   $('lang').textContent = lang === 'ru' ? 'TR' : 'RU'; $('lang').setAttribute('aria-label', lang === 'ru' ? 'Türkçe' : 'Русский'); document.documentElement.lang = lang;
-  $('firm').textContent = main.firm ? main.firm + ' · ' + L('Учетная база', 'Kayıt sistemi') : L('Учетная база', 'Kayıt sistemi');
+  $('firm').textContent = L('Учетная база', 'Kayıt sistemi');
   $('nav').innerHTML = `<div>${[['home', L('Главная', 'Ana sayfa'), I.home], ['log', L('Записи', 'Kayıtlar'), I.log], ['plus', '', I.plus], ['rep', L('Отчеты', 'Raporlar'), I.rep], ['more', L('Еще', 'Diğer'), I.more]].map(([k, n, d]) => k === 'plus' ? `<button class="plus" data-a="plus" aria-label="${L('Новая запись', 'Yeni kayıt')}"><span>${icon(d)}</span></button>` : `<button data-a="tab" data-v="${k}" ${view.tab === k ? 'aria-current="page"' : ''}>${icon(d)}${n}</button>`).join('')}</div>`;
   if (state !== 'ok') { $('app').innerHTML = state === 'load' ? none(L('Загружаю базу…', 'Yükleniyor…')) : `<section class="panel"><h2>${L('База недоступна', 'Kayıtlara ulaşılamıyor')}</h2><p>${state === 'none' ? L('Телефон не дал сохранять данные. Откройте программу не в приватном режиме.', 'Telefon veri kaydına izin vermedi. Gizli modda açmayın.') : L('Проверьте связь. База откроется сама, как только сеть появится.', 'Bağlantıyı kontrol edin. Ağ gelince açılır.')}</p></section>`; return; }
   $('app').innerHTML = (stale ? `<p class="note warn">${L('Нет связи с базой, цифры могут быть старыми.', 'Bağlantı yok, rakamlar eski olabilir.')}</p>` : '') + (view.tab === 'home' ? home() : view.tab === 'log' ? log() : view.tab === 'rep' ? reports() : mores[view.more]());
@@ -874,7 +990,7 @@ const acts = {
     busy = false; render();
   },
   async invCopy() { try { await navigator.clipboard.writeText(invText()); toast(L('Скопировано, можно вставить в сообщение', 'Kopyalandı')); } catch { toast(L('Не удалось скопировать', 'Kopyalanamadı')); } },
-  invPic, impgo: () => doImport(), syncgo: () => syncApply(),
+  invPic, repPrint: () => paper('print'), repPdf: () => paper('pdf'), impgo: () => doImport(), syncgo: () => syncApply(),
   async xsave(v, b) { b.disabled = true; try { await xlsxLib(); await saveFile(L('Учетная база с телефона ', 'Kayit sistemi ') + today() + '.xlsx', new Blob([buildBook(await syncStamp())])); } catch (e) { console.error(e); toast(L('Файл не создан, проверьте связь', 'Dosya oluşturulamadı')); } b.disabled = false; },
   firm: () => quietSave(saveMain({ firm: $('m-firm').value.trim() })),
   delname(v) { const k = view.lst, old = { ...obj(k)[v] }; saveMain({ [k]: { [v]: null } }).catch(e => toast(why(e))); toast(L('Удалено из списка', 'Listeden silindi'), L('Вернуть', 'Geri al'), () => quietSave(saveMain({ [k]: { [v]: old } }))); }
